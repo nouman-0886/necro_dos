@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NECRO-DOS v0.94 // BLACKSITE WORKSTATION #07</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="crt-bezel" id="crtBezel">
+    <div class="crt-scanlines" aria-hidden="true"></div>
+    <div class="crt-vignette" aria-hidden="true"></div>
+
+    <!-- BIOS Boot Overlay -->
+    <div class="boot-overlay" id="bootOverlay">
+      <div class="boot-box">
+        <div class="boot-title">PHOENIX-NECRO BIOS v4.06 (C) 1994 BLACKSITE SYSTEMS</div>
+        <pre id="bootLog" class="boot-log"></pre>
+        <div class="boot-hint">Press any key or click anywhere to enter emergency shell...</div>
+      </div>
+    </div>
+
+    <!-- Ending Overlay -->
+    <div class="ending-overlay hidden" id="endingOverlay">
+      <div class="ending-card" id="endingCard">
+        <div class="ending-badge" id="endingBadge">SESSION HALTED</div>
+        <h2 id="endingTitle">ENDING</h2>
+        <p id="endingBody"></p>
+        <div class="ending-actions">
+          <button id="btnEndingClose" class="btn btn-ghost">Inspect Console</button>
+          <button id="btnEndingReboot" class="btn btn-primary">Reboot Workstation #07</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Status Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <span>NECRO-DOS v0.94</span>
+        <span class="muted">// WORKSTATION #07</span>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-block">
+          <span class="metric-label">INTEGRITY</span>
+          <div class="meter-track">
+            <div class="meter-fill" id="integrityFill" style="width: 92%"></div>
+          </div>
+          <span class="metric-val" id="integrityVal">92%</span>
+        </div>
+
+        <div class="metric-block">
+          <span class="metric-label">THREAT</span>
+          <span class="threat-badge" id="threatBadge">DORMANT</span>
+        </div>
+
+        <div class="metric-block">
+          <span class="metric-label">ANCHORS</span>
+          <span class="anchor-count" id="anchorCount">3/3</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnAudio" class="btn btn-ghost" title="Toggle retro synth audio">🔊 AUDIO: ON</button>
+        <button id="btnFsck" class="btn btn-amber" title="Repair +15% integrity (limited charges)">⚡ FSCK (<span id="fsckCharges">3</span>)</button>
+        <button id="btnReboot" class="btn btn-danger" title="Reset workstation state">↻ REBOOT</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column CRT Workspace -->
+    <main class="workspace">
+      <!-- Left: File Explorer & Mail -->
+      <section class="panel panel-left">
+        <div class="panel-tabs">
+          <button class="tab-btn active" data-tab="files" id="tabFiles">📁 FILES (VFS)</button>
+          <button class="tab-btn" data-tab="mail" id="tabMail">✉ MAIL <span class="mail-badge" id="mailBadge">3</span></button>
+        </div>
+
+        <!-- Files View -->
+        <div class="tab-content active" id="viewFiles">
+          <div class="vfs-toolbar">
+            <div class="vfs-jumps">
+              <button class="chip" data-jump="/home/operator">/home</button>
+              <button class="chip" data-jump="/sys">/sys</button>
+              <button class="chip" data-jump="/var/log">/var/log</button>
+              <button class="chip" data-jump="/mnt/tape0">/tape0</button>
+              <button class="chip" data-jump="/dev">/dev</button>
+            </div>
+            <label class="hidden-toggle">
+              <input type="checkbox" id="chkHidden" />
+              <span>Show hidden (-a)</span>
+            </label>
+          </div>
+          <div class="vfs-pathbar">
+            <button id="btnParentDir" class="btn-mini" title="Parent directory">⬆ ..</button>
+            <span id="vfsPathLabel">/home/operator</span>
+          </div>
+          <div class="vfs-list" id="vfsList"></div>
+
+          <!-- File Inspector Drawer -->
+          <div class="inspector hidden" id="fileInspector">
+            <div class="inspector-head">
+              <span id="inspectorPath">/home/operator/README.txt</span>
+              <button id="btnCloseInspector" class="btn-mini">✕</button>
+            </div>
+            <div class="inspector-actions">
+              <button class="btn-mini" data-inspect="cat">CAT</button>
+              <button class="btn-mini" data-inspect="hex">HEX</button>
+              <button class="btn-mini" data-inspect="strings">STRINGS</button>
+              <button class="btn-mini" data-inspect="checksum">CHECKSUM</button>
+              <button class="btn-mini btn-warn" data-inspect="quarantine">QUARANTINE</button>
+            </div>
+            <pre class="inspector-body" id="inspectorBody"></pre>
+          </div>
+        </div>
+
+        <!-- Mail View -->
+        <div class="tab-content" id="viewMail">
+          <div class="mail-list" id="mailList"></div>
+          <pre class="mail-reader" id="mailReader">Select an operator message above to read.</pre>
+        </div>
+      </section>
+
+      <!-- Center: Interactive Shell -->
+      <section class="panel panel-center">
+        <div class="panel-header">
+          <span>TTY0 // INTERACTIVE EMERGENCY SHELL</span>
+          <div class="quick-cmds">
+            <button class="chip" data-cmd="help">help</button>
+            <button class="chip" data-cmd="status">status</button>
+            <button class="chip" data-cmd="ls -a">ls -a</button>
+            <button class="chip" data-cmd="ps">ps</button>
+            <button class="chip" data-cmd="clear">clear</button>
+          </div>
+        </div>
+
+        <div class="terminal-output" id="terminalOutput"></div>
+
+        <form class="terminal-input-row" id="terminalForm" autocomplete="off">
+          <span class="prompt-label" id="promptLabel">op07@wk07:/home/operator$</span>
+          <input
+            type="text"
+            id="terminalInput"
+            class="terminal-input"
+            placeholder="type command (e.g. cat README.txt, mail, help) — TAB to autocomplete"
+            autofocus
+            spellcheck="false"
+          />
+          <button type="submit" class="btn btn-primary">RUN</button>
+        </form>
+      </section>
+
+      <!-- Right: Anchors, Processes & Live Telemetry -->
+      <section class="panel panel-right">
+        <div class="subpanel">
+          <div class="panel-header"><span>PERSISTENCE ANCHORS</span></div>
+          <div class="anchors-grid" id="anchorsGrid"></div>
+        </div>
+
+        <div class="subpanel">
+          <div class="panel-header">
+            <span>LIVE PROCESSES (PS)</span>
+            <span class="muted">click trace / kill</span>
+          </div>
+          <div class="proc-list" id="procList"></div>
+        </div>
+
+        <div class="subpanel subpanel-grow">
+          <div class="panel-header"><span>KERNEL TELEMETRY LOG</span></div>
+          <div class="telemetry-feed" id="telemetryFeed"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
